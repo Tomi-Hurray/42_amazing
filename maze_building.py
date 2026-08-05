@@ -71,6 +71,9 @@ class Maze:
         ex, ey = self.entry_pos
         xx, xy = self.exit_pos
 
+        self.grid[ey][ex].is_entry = True
+        self.grid[xy][xx].is_exit = True
+
     def display_ascii(self):
         output = ""
         for y in range(self.height):
@@ -105,4 +108,4 @@ class Maze:
         bottom_row += "+\n"
         output += bottom_row
         print(output)
-
+        print(content)
