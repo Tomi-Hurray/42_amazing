@@ -2,11 +2,11 @@ WIDTH=10
 #   Maze width (number of cells)
 HEIGHT=10
 #   Maze height
-ENTRY=8,6
+ENTRY= 9, 1
 #   Entry coordinates (x,y)
 EXIT=2,1
 #   Exit coordinates (x,y)
-#OUTPUT_FILE=hex_output.txt
+OUTPUT_FILE=hex_output.txt
 #   Output filename
-#PERFECT=False
+PERFECT=False
 #   Is the maze perfect?
