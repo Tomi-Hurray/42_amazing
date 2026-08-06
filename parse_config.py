@@ -7,7 +7,7 @@ class ConfigError(Exception):
 
 REQUIRED_KEYS = ("WIDTH", "HEIGHT", "ENTRY", "EXIT", "OUTPUT_FILE", "PERFECT")
 POINT_KEYS = ("ENTRY", "EXIT")
-BOOL_KEYS = ("PERFECT")
+BOOL_KEYS = ("PERFECT",)
 INT_KEYS = ("WIDTH", "HEIGHT", "SEED")
 
 

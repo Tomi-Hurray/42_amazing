@@ -24,6 +24,7 @@ class Cell:
         self.is_entry = False
         self.is_exit = False
         self.is_number_block = False
+        self.is_editable = True
 
 class Maze:
     def __init__(self, width, height, entry_pos, exit_pos, seed=None, perfect=None):
@@ -89,13 +90,74 @@ class Maze:
             raise ValueError("Entry point is colliding with 42 pattern!")
 
         self._carve_passages_from(start_cell)
-
+        if self.perfect is False:
+            self.pac_man()
         start_cell = self.grid[start_y][start_x]
-        self._carve_passages_from(start_cell)
+        #self._carve_passages_from(start_cell)
         self._set_configured_entry_and_exit()
 
     def pac_man(self):
-        
+        for y in range(self.height):
+            for x in range(self.width):
+                cell = self.grid[y][x]
+
+                if cell.is_number_block:
+                    continue
+
+                standing_walls = [d for d, is_wall in cell.walls.items() if is_wall]
+
+                if len(standing_walls) == 3:
+                    removable = []
+                    for direction in standing_walls:
+                        dr, dc, opposite = DIRECTIONS[direction]
+                        ny, nx = y + dr, x + dc
+
+                        if 0 <= nx < self.width and 0 <= ny < self.height:
+                            neighbor = self.grid[ny][nx]
+                            if not neighbor.is_number_block:
+                                removable.append((direction, neighbor, opposite))
+
+                    if removable:
+                        direction, neighbor, opposite = random.choice(removable)
+                        cell.walls[direction] = False
+                        neighbor.walls[opposite] = False
+    def solve(self):
+        start_cell = self.grid[self.entry_pos[1]][self.entry_pos[0]]
+        goal_cell = self.grid[self.exit_pos[1]][self.exit_pos[0]]
+
+        queue = [start_cell]
+        came_from = {start_cell: None}
+        head = 0  # index-based pointer instead of popleft(), avoids O(n) shifting
+
+        while head < len(queue):
+            current = queue[head]
+            head += 1
+
+            if current is goal_cell:
+                break
+
+            for direction, (dr, dc, opposite) in DIRECTIONS.items():
+                if current.walls[direction]:
+                    continue  # wall blocks passage
+                nx, ny = current.x + dc, current.y + dr
+                if 0 <= nx < self.width and 0 <= ny < self.height:
+                    neighbor = self.grid[ny][nx]
+                    if neighbor not in came_from:
+                        came_from[neighbor] = current
+                        queue.append(neighbor)
+
+        if goal_cell not in came_from:
+            return None  # no path found
+
+        # reconstruct path backwards
+        path = []
+        cell = goal_cell
+        while cell is not None:
+            path.append(cell)
+            cell = came_from[cell]
+        path.reverse()
+        return path
+
 
     def _carve_passages_from(self, current_cell):
         current_cell.visited = True
@@ -116,6 +178,8 @@ class Maze:
         self.grid[xy][xx].is_exit = True
 
     def display_ascii(self):
+        path = self.solve()
+        path_coords = {(c.x, c.y) for c in path} if path else set()
         output = ""
 
         for y in range(self.height):
@@ -135,6 +199,8 @@ class Maze:
                     content = "E"
                 elif cell.is_exit:
                     content = "X"
+                elif (x, y) in path_coords:
+                    content = "°"
                 else:
                     content = " "
 
@@ -157,3 +223,7 @@ class Maze:
 
         output += bottom_row
         print(output)
+        if path is None:
+            print("No path found!")
+        else:
+            print(f"Shortest path length: {len(path) - 1} steps")
