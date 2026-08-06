@@ -15,7 +15,6 @@ def main() -> int:
     except ConfigError as exc:
         print(f"Configuration error: {exc}")
         return 1
-
     try:
         maze = Maze(
             width=cfg['WIDTH'],
@@ -23,8 +22,14 @@ def main() -> int:
             entry_pos=cfg['ENTRY'],
             exit_pos=cfg['EXIT'],
             seed=cfg.get('SEED'),
+            perfect=cfg.get('PERFECT')
         )
-        maze.generate()
+        if maze.perfect is True:
+
+            maze.generate()
+        else:
+            print("siema eniu!")
+
     except IndexError as exc:
         print(f"Maze generation error: {exc}")
         return 1

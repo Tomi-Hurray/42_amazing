@@ -26,12 +26,13 @@ class Cell:
         self.is_number_block = False
 
 class Maze:
-    def __init__(self, width, height, entry_pos, exit_pos, seed=None):
+    def __init__(self, width, height, entry_pos, exit_pos, seed=None, perfect=None):
         self.width = width      # max x (colums)
         self.height = height    # max y (rows)
         self.entry_pos = entry_pos  # (x, y)
         self.exit_pos = exit_pos    # (x, y)
         self.seed = seed
+        self.perfect = perfect
         self.grid = [[Cell(x=c, y=r) for c in range(width)]
                      for r in range(height)]
     def _embed_number_42(self):
@@ -93,6 +94,9 @@ class Maze:
         self._carve_passages_from(start_cell)
         self._set_configured_entry_and_exit()
 
+    def pac_man(self):
+        
+
     def _carve_passages_from(self, current_cell):
         current_cell.visited = True
         while True:
@@ -113,17 +117,17 @@ class Maze:
 
     def display_ascii(self):
         output = ""
-        
+
         for y in range(self.height):
             top_row = ""
             mid_row = ""
-            
+
             for x in range(self.width):
                 cell = self.grid[y][x]
-                
+
                 # 1. Ściana Północna (standardowa siatka)
                 top_row += "+---" if cell.walls['N'] else "+   "
-                
+
                 # 2. Zawartość środka komórki
                 if cell.is_number_block:
                     content = "#"
@@ -133,7 +137,7 @@ class Maze:
                     content = "X"
                 else:
                     content = " "
-                    
+
                 # 3. Ściana Zachodnia + zawartość z odstepami
                 mid_row += f"| {content} " if cell.walls['W'] else f"  {content} "
 
@@ -141,7 +145,7 @@ class Maze:
             top_row += "+\n"
             last_cell = self.grid[y][self.width - 1]
             mid_row += "|\n" if last_cell.walls['E'] else " \n"
-            
+
             output += top_row + mid_row
 
         # Dolna krawędź całego labiryntu
@@ -150,6 +154,6 @@ class Maze:
             cell = self.grid[self.height - 1][x]
             bottom_row += "+---" if cell.walls['S'] else "+   "
         bottom_row += "+\n"
-        
+
         output += bottom_row
         print(output)
