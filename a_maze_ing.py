@@ -31,7 +31,6 @@ def main() -> int:
             print("PACMAN MODEEE")
             maze.generate()
 
-
     except IndexError as exc:
         print(f"Maze generation error: {exc}")
         return 1

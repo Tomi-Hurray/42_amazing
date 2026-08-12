@@ -15,6 +15,7 @@ NUMBER_PATTERN = [
     "  # ###"
 ]
 
+
 class Cell:
     def __init__(self, x, y):
         self.x = x
@@ -26,8 +27,10 @@ class Cell:
         self.is_number_block = False
         self.is_editable = True
 
+
 class Maze:
-    def __init__(self, width, height, entry_pos, exit_pos, seed=None, perfect=None):
+    def __init__(self, width, height, entry_pos,
+                 exit_pos, seed=None, perfect=None):
         self.width = width      # max x (colums)
         self.height = height    # max y (rows)
         self.entry_pos = entry_pos  # (x, y)
@@ -36,17 +39,20 @@ class Maze:
         self.perfect = perfect
         self.grid = [[Cell(x=c, y=r) for c in range(width)]
                      for r in range(height)]
-    def _embed_number_42(self):
+
+    def _embed_number_42(self) -> bool:
         pattern_h = len(NUMBER_PATTERN)
         pattern_w = len(NUMBER_PATTERN[0])
 
-        # Sprawdzamy czy labirynt pomieści napis (min. 1 komórka marginesu z każdej strony)
+        # Checks if maze can display the 42 pattern
         if self.width < pattern_w + 2 or self.height < pattern_h + 2:
-            print(f"[OSTRZEŻENIE] Labirynt ({self.width}x{self.height}) jest za mały dla napisu '42' "
-                  f"(wymagany min. {pattern_w + 2}x{pattern_h + 2}). Napis pominięty.")
+            print(f"[WARNING] Maze: ({self.width}x{self.height}) is too small \
+                  for '42' pattern"
+                  f"(Required min. {pattern_w + 2}x{pattern_h + 2}). Pattern \
+                  omitted.")
             return False
 
-        # Środkowanie napisu
+        # Centering the 42 pattern
         start_x = (self.width - pattern_w) // 2
         start_y = (self.height - pattern_h) // 2
 
@@ -57,10 +63,11 @@ class Maze:
                     gy = start_y + py
                     cell = self.grid[gy][gx]
                     cell.is_number_block = True
-                    cell.visited = True  # Generator go nie odwiedzi (nie wyburzy ścian)
+                    cell.visited = True
+    # Generator won't visit it,thus won't remove the walls
         return True
 
-    def _get_unvisited_neighbors(self, cell):
+    def _get_unvisited_neighbors(self, cell) -> list:
         neighbors = []
         for direction, (dr, dc, opposite) in DIRECTIONS.items():
             ny = cell.y + dr  # Zmiana y (wiersza)
@@ -72,7 +79,7 @@ class Maze:
                     neighbors.append((direction, neighbor, opposite))
         return neighbors
 
-    def generate(self):
+    def generate(self) -> None:
         if self.seed is not None:
             random.seed(self.seed)
 
@@ -93,10 +100,10 @@ class Maze:
         if self.perfect is False:
             self.pac_man()
         start_cell = self.grid[start_y][start_x]
-        #self._carve_passages_from(start_cell)
+        # self._carve_passages_from(start_cell)
         self._set_configured_entry_and_exit()
 
-    def pac_man(self):
+    def pac_man(self) -> None:
         for y in range(self.height):
             for x in range(self.width):
                 cell = self.grid[y][x]
@@ -104,7 +111,8 @@ class Maze:
                 if cell.is_number_block:
                     continue
 
-                standing_walls = [d for d, is_wall in cell.walls.items() if is_wall]
+                standing_walls = [d for d, is_wall in cell.walls.items()
+                                  if is_wall]
 
                 if len(standing_walls) == 3:
                     removable = []
@@ -115,20 +123,23 @@ class Maze:
                         if 0 <= nx < self.width and 0 <= ny < self.height:
                             neighbor = self.grid[ny][nx]
                             if not neighbor.is_number_block:
-                                removable.append((direction, neighbor, opposite))
+                                removable.append((direction, neighbor,
+                                                  opposite))
 
                     if removable:
-                        direction, neighbor, opposite = random.choice(removable)
+                        direction, neighbor,
+                        opposite = random.choice(removable)
                         cell.walls[direction] = False
                         neighbor.walls[opposite] = False
-    def solve(self):
+
+    def solve(self) -> list:
         start_cell = self.grid[self.entry_pos[1]][self.entry_pos[0]]
         goal_cell = self.grid[self.exit_pos[1]][self.exit_pos[0]]
 
         queue = [start_cell]
         came_from = {start_cell: None}
-        head = 0  # index-based pointer instead of popleft(), avoids O(n) shifting
-
+        head = 0
+    # index-based pointer instead of popleft(), avoids O(n) shifting
         while head < len(queue):
             current = queue[head]
             head += 1
@@ -158,8 +169,7 @@ class Maze:
         path.reverse()
         return path
 
-
-    def _carve_passages_from(self, current_cell):
+    def _carve_passages_from(self, current_cell) -> None:
         current_cell.visited = True
         while True:
             neighbors = self._get_unvisited_neighbors(current_cell)
@@ -170,14 +180,14 @@ class Maze:
             next_cell.walls[opposite] = False
             self._carve_passages_from(next_cell)
 
-    def _set_configured_entry_and_exit(self):
+    def _set_configured_entry_and_exit(self) -> None:
         ex, ey = self.entry_pos
         xx, xy = self.exit_pos
 
         self.grid[ey][ex].is_entry = True
         self.grid[xy][xx].is_exit = True
 
-    def display_ascii(self):
+    def display_ascii(self) -> None:
         path = self.solve()
         path_coords = {(c.x, c.y) for c in path} if path else set()
         output = ""
@@ -189,10 +199,10 @@ class Maze:
             for x in range(self.width):
                 cell = self.grid[y][x]
 
-                # 1. Ściana Północna (standardowa siatka)
+                # 1. North side and standard grid
                 top_row += "+---" if cell.walls['N'] else "+   "
 
-                # 2. Zawartość środka komórki
+                # 2. Content of the number block
                 if cell.is_number_block:
                     content = "#"
                 elif cell.is_entry:
@@ -204,17 +214,18 @@ class Maze:
                 else:
                     content = " "
 
-                # 3. Ściana Zachodnia + zawartość z odstepami
-                mid_row += f"| {content} " if cell.walls['W'] else f"  {content} "
+                # 3. West wall + content with spacing
+                mid_row += f"| {content} " if \
+                    cell.walls['W'] else f"  {content} "
 
-            # Wykończenie prawej strony wiersza
+            # Right side of the row
             top_row += "+\n"
             last_cell = self.grid[y][self.width - 1]
             mid_row += "|\n" if last_cell.walls['E'] else " \n"
 
             output += top_row + mid_row
 
-        # Dolna krawędź całego labiryntu
+        # Bottom edge of the maze
         bottom_row = ""
         for x in range(self.width):
             cell = self.grid[self.height - 1][x]
