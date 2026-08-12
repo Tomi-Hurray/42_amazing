@@ -127,12 +127,12 @@ class Maze:
                                                   opposite))
 
                     if removable:
-                        direction, neighbor,
-                        opposite = random.choice(removable)
+                        (direction, neighbor,
+                            opposite) = random.choice(removable)
                         cell.walls[direction] = False
                         neighbor.walls[opposite] = False
 
-    def solve(self) -> list:
+    def solve(self) -> list | None:
         start_cell = self.grid[self.entry_pos[1]][self.entry_pos[0]]
         goal_cell = self.grid[self.exit_pos[1]][self.exit_pos[0]]
 
