@@ -39,9 +39,11 @@ def validate_point(
 ) -> None:
     x, y = point
     if not (0 <= x < width):
-        raise ConfigError(f"{name}: x={x} is outside the maze (0-{width - 1}).")
+        raise ConfigError(f"{name}: x={x} is outside \
+                          the maze (0-{width - 1}).")
     if not (0 <= y < height):
-        raise ConfigError(f"{name}: y={y} is outside the maze (0-{height - 1}).")
+        raise ConfigError(f"{name}: y={y} is outside \
+                           the maze (0-{height - 1}).")
 
 
 def validate_entry_exit(
@@ -60,7 +62,8 @@ def load_config(filename: str = "config.txt") -> dict[str, Any]:
         with open(filename, 'r', encoding='utf-8') as f:
             lines = f.readlines()
     except FileNotFoundError as exc:
-        raise ConfigError(f"Configuration file not found: '{filename}'.") from exc
+        raise ConfigError(f"Configuration file not found: \
+                          '{filename}'.") from exc
     except OSError as exc:
         raise ConfigError(f"Could not read '{filename}': {exc}.") from exc
 
@@ -69,7 +72,8 @@ def load_config(filename: str = "config.txt") -> dict[str, Any]:
         if not line or line.startswith('#'):
             continue
         if '=' not in line:
-            raise ConfigError(f"Line {line_no}: expected 'KEY=VALUE', got '{line}'.")
+            raise ConfigError(f"Line {line_no}: expected 'KEY=VALUE',\
+                               got '{line}'.")
 
         key, val = line.split('=', 1)
         key, val = key.strip().upper(), val.strip()
@@ -86,7 +90,8 @@ def load_config(filename: str = "config.txt") -> dict[str, Any]:
             try:
                 config[key] = int(val)
             except ValueError as exc:
-                raise ConfigError(f"{key}: expected an integer, got '{val}'.") from exc
+                raise ConfigError(f"{key}: expected an integer,\
+                                   got '{val}'.") from exc
         else:
             config[key] = val
 
