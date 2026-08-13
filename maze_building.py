@@ -189,15 +189,14 @@ class Maze:
 
     def output_gather(self):
         for y in range(self.height):
-                    for x in range(self.width):
-                        cell = self.grid[y][x]
-                        binary = [0000]
+            for x in range(self.width):
+                cell = self.grid[y][x]
+                binary = [0000]
 
-                        if cell.walls['NORTH'] is True:
-                            binary
-                        if cell.walls['EAST'] : True
+                if cell.walls['NORTH'] is True:
+                    binary
+                if cell.walls['EAST']: True
 
-    
     def display_ascii(self) -> None:
         path = self.solve()
         path_coords = {(c.x, c.y) for c in path} if path else set()
