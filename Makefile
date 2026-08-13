@@ -5,7 +5,8 @@ CONFIG = config.txt
 
 SRCS = a_maze_ing.py \
        maze_building.py \
-       parse_config.py
+       parse_config.py \
+	   print_hex.py
 
 all: run
 

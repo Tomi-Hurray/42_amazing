@@ -121,6 +121,7 @@ class Maze:
                         direction, neighbor, opposite = random.choice(removable)
                         cell.walls[direction] = False
                         neighbor.walls[opposite] = False
+
     def solve(self):
         start_cell = self.grid[self.entry_pos[1]][self.entry_pos[0]]
         goal_cell = self.grid[self.exit_pos[1]][self.exit_pos[0]]
@@ -177,6 +178,17 @@ class Maze:
         self.grid[ey][ex].is_entry = True
         self.grid[xy][xx].is_exit = True
 
+    def output_gather(self):
+        for y in range(self.height):
+                    for x in range(self.width):
+                        cell = self.grid[y][x]
+                        binary = [0000]
+
+                        if cell.walls['NORTH'] is True:
+                            binary
+                        if cell.walls['EAST'] : True
+
+    
     def display_ascii(self):
         path = self.solve()
         path_coords = {(c.x, c.y) for c in path} if path else set()

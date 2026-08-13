@@ -1,6 +1,7 @@
 import sys
 from maze_building import Maze
 from parse_config import load_config, ConfigError
+from print_hex import write_output
 
 
 def main() -> int:
@@ -45,6 +46,12 @@ def main() -> int:
 
     print(f"Maze size: {cfg['WIDTH']} x {cfg['HEIGHT']}")
     maze.display_ascii()
+
+    try:
+        write_output(maze, cfg['OUTPUT_FILE'])
+    except OSError as exc:
+        print(f"Could not write output file: {exc}")
+        return 1
     return 0
 
 
