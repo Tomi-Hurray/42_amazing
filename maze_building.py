@@ -187,20 +187,26 @@ class Maze:
         self.grid[ey][ex].is_entry = True
         self.grid[xy][xx].is_exit = True
 
-    def output_gather(self):
-        for y in range(self.height):
-            for x in range(self.width):
-                cell = self.grid[y][x]
-                binary = [0000]
-
-                if cell.walls['NORTH'] is True:
-                    binary
-                if cell.walls['EAST']: True
-
-    def display_ascii(self) -> None:
+    def display_ascii(self, show_path=False,
+                      style: dict | None = None) -> None:
         path = self.solve()
         path_coords = {(c.x, c.y) for c in path} if path else set()
         output = ""
+
+        if style is None:
+            c = '+'
+            hw = '---'
+            ho = '   '
+            vw = '|'
+            p_char = '°'
+            b_char = '#'
+        else:
+            c = style['corner']
+            hw = style['h_wall']
+            ho = style['h_open']
+            vw = style['v_wall']
+            p_char = style['path']
+            b_char = style['block']
 
         for y in range(self.height):
             top_row = ""
@@ -210,28 +216,31 @@ class Maze:
                 cell = self.grid[y][x]
 
                 # 1. North side and standard grid
-                top_row += "+---" if cell.walls['N'] else "+   "
+                top_row += f"{c}{hw}" if cell.walls['N'] else f"{c}{ho}"
 
                 # 2. Content of the number block
                 if cell.is_number_block:
-                    content = "#"
+                    content = b_char
                 elif cell.is_entry:
                     content = "E"
                 elif cell.is_exit:
                     content = "X"
                 elif (x, y) in path_coords:
-                    content = "°"
+                    if show_path is False:
+                        content = ' '
+                    else:
+                        content = p_char
                 else:
                     content = " "
 
                 # 3. West wall + content with spacing
-                mid_row += f"| {content} " if \
+                mid_row += f"{vw} {content} " if \
                     cell.walls['W'] else f"  {content} "
 
             # Right side of the row
-            top_row += "+\n"
+            top_row += f"{c}\n"
             last_cell = self.grid[y][self.width - 1]
-            mid_row += "|\n" if last_cell.walls['E'] else " \n"
+            mid_row += f"{vw}\n" if last_cell.walls['E'] else " \n"
 
             output += top_row + mid_row
 
@@ -239,12 +248,14 @@ class Maze:
         bottom_row = ""
         for x in range(self.width):
             cell = self.grid[self.height - 1][x]
-            bottom_row += "+---" if cell.walls['S'] else "+   "
-        bottom_row += "+\n"
+            bottom_row += f"{c}{hw}" if cell.walls['S'] else f"{c}{ho}"
+        bottom_row += f"{c}\n"
 
         output += bottom_row
         print(output)
-        if path is None:
-            print("No path found!")
-        else:
-            print(f"Shortest path length: {len(path) - 1} steps")
+
+        if show_path:
+            if path is None:
+                print("No path found!")
+            else:
+                print(f"Shortest path length: {len(path) - 1} steps")

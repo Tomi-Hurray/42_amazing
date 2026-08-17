@@ -1,7 +1,42 @@
 import sys
-from maze_building import Maze
 from parse_config import load_config, ConfigError
 from print_hex import write_output
+from interactive import run_interactive, create_maze
+
+STYLES = {
+    '1': {
+        'name': 'Classic (+, -, |)',
+        'corner': '+',
+        'h_wall': '---',
+        'h_open': '   ',
+        'v_wall': '|',
+        'path': '.',
+        'block': '#',
+    },
+    '2': {
+        'name': 'Hashes (#)',
+        'corner': '#',
+        'h_wall': '###',
+        'h_open': '   ',
+        'v_wall': '#',
+        'path': '*',
+        'block': '█',
+    },
+    '3': {
+        'name': 'Unicode',
+        'corner': '┼',
+        'h_wall': '───',
+        'h_open': '   ',
+        'v_wall': '│',
+        'path': '·',
+        'block': '▓',
+    },
+}
+
+
+def clear_screen() -> None:
+    """Clears the terminal"""
+    print('\033[H\033[J', end='')
 
 
 def main() -> int:
@@ -13,25 +48,10 @@ def main() -> int:
 
     try:
         cfg = load_config(config_path)
+        maze = create_maze(cfg, randomize_seed=False)
     except ConfigError as exc:
         print(f"Configuration error: {exc}")
         return 1
-    try:
-        maze = Maze(
-            width=cfg['WIDTH'],
-            height=cfg['HEIGHT'],
-            entry_pos=cfg['ENTRY'],
-            exit_pos=cfg['EXIT'],
-            seed=cfg.get('SEED'),
-            perfect=cfg.get('PERFECT')
-        )
-        if maze.perfect is True:
-
-            maze.generate()
-        else:
-            print("PACMAN MODEEE")
-            maze.generate()
-
     except IndexError as exc:
         print(f"Maze generation error: {exc}")
         return 1
@@ -43,14 +63,13 @@ def main() -> int:
         )
         return 1
 
-    print(f"Maze size: {cfg['WIDTH']} x {cfg['HEIGHT']}")
-    maze.display_ascii()
-
     try:
         write_output(maze, cfg['OUTPUT_FILE'])
     except OSError as exc:
         print(f"Could not write output file: {exc}")
         return 1
+
+    run_interactive(maze, cfg)
     return 0
 
 
