@@ -34,11 +34,12 @@ STYLES = {
 
 
 def clear_screen() -> None:
+    """Clears the terminal."""
     print('\033[H\033[J', end='')
 
 
 def create_maze(cfg: dict, randomize_seed: bool = False) -> Maze:
-    """Creates and generates maze"""
+    """Creates and generates maze."""
     seed_val = random.randint(1, 999999) if randomize_seed else cfg.get('SEED')
 
     maze = Maze(
@@ -54,7 +55,7 @@ def create_maze(cfg: dict, randomize_seed: bool = False) -> Maze:
 
 
 def run_interactive(maze: Maze, cfg: dict) -> None:
-    """Main loop"""
+    """Main loop of the programme."""
     show_path = False
     current_style = '1'
 
