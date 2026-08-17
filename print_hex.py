@@ -38,6 +38,7 @@ def shortest_path(maze):
 
 
 def write_output(maze, filename):
+    """Function responsible for writing the hexadecimal output to outputfile"""
     with open(filename, 'w', encoding='utf-8') as f:
         for line in hex_grid(maze):
             f.write(line + "\n")

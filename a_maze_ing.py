@@ -4,6 +4,10 @@ from print_hex import write_output
 from interactive import run_interactive, create_maze
 
 STYLES = {
+    """These are available styles of ASCII
+    for the visual representation of the maze
+    """
+
     '1': {
         'name': 'Classic (+, -, |)',
         'corner': '+',
@@ -40,6 +44,12 @@ def clear_screen() -> None:
 
 
 def main() -> int:
+    """This is the main function of the whole programme.
+
+    It covers error handling, that is:
+    ConfigError, IndexError and RecursionError, OSError
+    and calls 'run_interactive' function that handles the main loop.
+    """
     if len(sys.argv) != 2:
         print("Usage: python3 a_maze_ing.py <config_file>")
         return 1
