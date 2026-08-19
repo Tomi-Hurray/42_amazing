@@ -1,4 +1,5 @@
 import sys
+import time
 from parse_config import load_config, ConfigError
 from print_hex import write_output
 from interactive import run_interactive, create_maze
@@ -80,6 +81,8 @@ def main() -> int:
         return 1
 
     run_interactive(maze, cfg)
+    time.sleep(1)
+    clear_screen()
     return 0
 
 
