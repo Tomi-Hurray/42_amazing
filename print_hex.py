@@ -8,6 +8,7 @@ for letter, (dy, dx, _) in DIRECTIONS.items():
 
 
 def hex_grid(maze):
+    """Encode the maze's wall layout as a grid of hex digit per cell"""
     lines = []
     for row in maze.grid:
         line = ""
@@ -22,6 +23,7 @@ def hex_grid(maze):
 
 
 def shortest_path(maze):
+    """Return the maze's solution as a string of direction letters ('NESW')"""
     path = maze.solve()
     if not path:
         return ""

@@ -88,7 +88,7 @@ class Maze:
                     cell = self.grid[gy][gx]
                     cell.is_number_block = True
                     cell.visited = True
-    # Generator won't visit it,thus won't remove the walls
+
         return True
 
     def _get_unvisited_neighbors(self, cell) -> list:
@@ -100,9 +100,8 @@ class Maze:
         """
         neighbors = []
         for direction, (dr, dc, opposite) in DIRECTIONS.items():
-            ny = cell.y + dr  # Zmiana y (wiersza)
-            nx = cell.x + dc  # Zmiana x (kolumny)
-            # Checking the edges of the grid:
+            ny = cell.y + dr
+            nx = cell.x + dc
             if 0 <= nx < self.width and 0 <= ny < self.height:
                 neighbor = self.grid[ny][nx]
                 if not neighbor.visited and not neighbor.is_number_block:
@@ -115,15 +114,12 @@ class Maze:
             random.seed(self.seed)
 
         start_x, start_y = self.entry_pos
-        # 1. pattern in the middle
         self._embed_number_42()
 
-        # 2. setting the entry and exit points
         self._set_configured_entry_and_exit()
 
         start_x, start_y = self.entry_pos
         start_cell = self.grid[start_y][start_x]
-        # Validation of entry point
         if start_cell.is_number_block:
             raise ValueError("Entry point is colliding with 42 pattern!")
 
@@ -131,7 +127,6 @@ class Maze:
         if self.perfect is False:
             self.pac_man()
         start_cell = self.grid[start_y][start_x]
-        # self._carve_passages_from(start_cell)
         self._set_configured_entry_and_exit()
 
     def pac_man(self) -> None:
@@ -178,7 +173,6 @@ class Maze:
         queue = [start_cell]
         came_from = {start_cell: None}
         head = 0
-    # index-based pointer instead of popleft(), avoids O(n) shifting
         while head < len(queue):
             current = queue[head]
             head += 1
@@ -188,7 +182,7 @@ class Maze:
 
             for direction, (dr, dc, opposite) in DIRECTIONS.items():
                 if current.walls[direction]:
-                    continue  # wall blocks passage
+                    continue
                 nx, ny = current.x + dc, current.y + dr
                 if 0 <= nx < self.width and 0 <= ny < self.height:
                     neighbor = self.grid[ny][nx]
@@ -197,9 +191,8 @@ class Maze:
                         queue.append(neighbor)
 
         if goal_cell not in came_from:
-            return None  # no path found
+            return None
 
-        # reconstruct path backwards
         path = []
         cell = goal_cell
         while cell is not None:
@@ -264,10 +257,8 @@ class Maze:
             for x in range(self.width):
                 cell = self.grid[y][x]
 
-                # 1. North side and standard grid
                 top_row += f"{c}{hw}" if cell.walls['N'] else f"{c}{ho}"
 
-                # 2. Content of the number block
                 if cell.is_number_block:
                     content = b_char
                 elif cell.is_entry:
@@ -282,18 +273,15 @@ class Maze:
                 else:
                     content = " "
 
-                # 3. West wall + content with spacing
                 mid_row += f"{vw} {content} " if \
                     cell.walls['W'] else f"  {content} "
 
-            # Right side of the row
             top_row += f"{c}\n"
             last_cell = self.grid[y][self.width - 1]
             mid_row += f"{vw}\n" if last_cell.walls['E'] else " \n"
 
             output += top_row + mid_row
 
-        # Bottom edge of the maze
         bottom_row = ""
         for x in range(self.width):
             cell = self.grid[self.height - 1][x]
