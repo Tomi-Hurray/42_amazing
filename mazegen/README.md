@@ -40,11 +40,12 @@ maze.solve()
 maze.display_ascii(show_path=True)
 ```
 
-Parameter   Default Description
-width   required    Number of columns (min. required for pattern: 9).
-height  required    Number of rows (min. required for pattern: 7).
-entry_pos   required    (x, y) coordinate of the entrance.
-exit_pos    required    (x, y) coordinate of the exit.
-seed    None    Seed value for reproducible random generation.
-perfect None    Set False to enable loop generation (Pac-Man mode).
+|Parameter| Default| Description|
+|---------|--------|------------|
+|width   |required|    Number of columns (min. required for pattern: 9).|
+|height  |required|    Number of rows (min. required for pattern: 7).|
+|entry_pos   |required|    (x, y) coordinate of the entrance.|
+|exit_pos   |required|    (x, y) coordinate of the exit.|
+|seed    |None|    Seed value for reproducible random generation.|
+|perfect |None|    Set False to enable loop generation (Pac-Man mode).|
 
