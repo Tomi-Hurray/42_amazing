@@ -12,6 +12,7 @@ INT_KEYS = ("WIDTH", "HEIGHT", "SEED")
 
 
 def parse_point(val_str: str, name: str) -> tuple[int, int]:
+    """Parse 'x,y' string into an (x, y) tuple of ints"""
     parts = val_str.split(',')
     if len(parts) != 2:
         raise ConfigError(f"{name}: expected format 'x,y', got '{val_str}'.")
@@ -26,6 +27,7 @@ def parse_point(val_str: str, name: str) -> tuple[int, int]:
 
 
 def parse_bool(val_str: str, name: str) -> bool:
+    """Parse all false and true strings into a bool"""
     normalized = val_str.strip().lower()
     if normalized in ("true", "1", "yes", "on"):
         return True
@@ -37,6 +39,8 @@ def parse_bool(val_str: str, name: str) -> bool:
 def validate_point(
     point: tuple[int, int], width: int, height: int, name: str
 ) -> None:
+    """Raise ConfigError if a point's x/y coordinates
+    are outside the maze bounds."""
     x, y = point
     if not (0 <= x < width):
         raise ConfigError(f"{name}: x={x} is outside \
@@ -49,6 +53,7 @@ def validate_point(
 def validate_entry_exit(
     entry: tuple[int, int], exit_: tuple[int, int], width: int, height: int
 ) -> None:
+    """Validate that ENTRY and EXIT are boyh in-bounds and not the same cell"""
     validate_point(entry, width, height, "ENTRY")
     validate_point(exit_, width, height, "EXIT")
     if entry == exit_:
@@ -56,6 +61,7 @@ def validate_entry_exit(
 
 
 def load_config(filename: str = "config.txt") -> dict[str, Any]:
+    """Read, parse and validte a KEY=VALUE config into a dict."""
     config: dict[str, Any] = {}
 
     try:
