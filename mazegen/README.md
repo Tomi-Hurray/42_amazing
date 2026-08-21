@@ -9,7 +9,7 @@ A standalone Python library for generating, solving, and visualizing customizabl
 Install the pre-built wheel package using `pip`:
 
 ```bash
-pip install maze_generator-1.0.0-py3-none-any.whl
+pip install mazegen-1.1.1-py3-none-any.whl
 ```
 ---
 
@@ -17,7 +17,7 @@ pip install maze_generator-1.0.0-py3-none-any.whl
 
 ```python
 
-from maze_generator import Maze
+from mazegen import Maze
 
 # 1. Initialize and generate the maze
 maze = Maze(

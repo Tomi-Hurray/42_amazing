@@ -1,8 +1,7 @@
-from __future__ import annotations
 import random
 
 
-__all__ = ["Cell", "Maze"]
+# __all__ = ["Cell", "Maze"]
 
 DIRECTIONS = {
     'N': (-1, 0, 'S'),

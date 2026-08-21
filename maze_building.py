@@ -29,7 +29,7 @@ class Cell:
     is_editable: whether or not can be edited (Walls opened).
     """
 
-    def __init__(self, x, y):
+    def __init__(self, x, y) -> None:
         self.x = x
         self.y = y
         self.visited = False
@@ -52,8 +52,8 @@ class Maze:
     grid: list storing Cell objects representing the maze.
     """
 
-    def __init__(self, width, height, entry_pos,
-                 exit_pos, seed=None, perfect=None):
+    def __init__(self, width: int, height: int, entry_pos: int,
+                 exit_pos: int, seed: int | None = None, perfect: bool | int = None) -> None:
         self.width = width      # max x (colums)
         self.height = height    # max y (rows)
         self.entry_pos = entry_pos  # (x, y)

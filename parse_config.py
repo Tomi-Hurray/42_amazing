@@ -43,11 +43,11 @@ def validate_point(
     are outside the maze bounds."""
     x, y = point
     if not (0 <= x < width):
-        raise ConfigError(f"{name}: x={x} is outside \
-                          the maze (0-{width - 1}).")
+        raise ConfigError(f"{name}: x={x} is outside"
+                          f"the maze (0-{width - 1}).")
     if not (0 <= y < height):
-        raise ConfigError(f"{name}: y={y} is outside \
-                           the maze (0-{height - 1}).")
+        raise ConfigError(f"{name}: y={y} is outside"
+                          f"the maze (0-{height - 1}).")
 
 
 def validate_entry_exit(

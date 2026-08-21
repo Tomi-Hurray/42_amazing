@@ -51,11 +51,11 @@ python3 a_maze_ing.py path/to/your_config.txt
 The maze engine can also be installed and used on its own, outside of the CLI/interactive tool:
 
 ```bash
-pip install maze_generator-1.0.0-py3-none-any.whl
+pip install mazegen-1.1.1-py3-none-any.whl
 ```
 
 ```python
-from maze_generator import Maze
+from mazegen import Maze
 
 maze = Maze(
     width=17,
