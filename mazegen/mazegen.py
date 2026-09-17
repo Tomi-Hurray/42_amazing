@@ -1,8 +1,5 @@
 import random
 
-
-# __all__ = ["Cell", "Maze"]
-
 DIRECTIONS = {
     'N': (-1, 0, 'S'),
     'S': (1, 0, 'N'),
@@ -18,23 +15,31 @@ NUMBER_PATTERN = [
     "  # ###"
 ]
 
+COLORS = {
+    '1': ('White', '\033[97m'),
+    '2': ('Red', '\033[91m'),
+    '3': ('Yellow', '\033[93m')
+}
+
+RESET = '\033[0m'
+
 
 class Cell:
     """A class representing singular cell in the maze grid.
 
     Attributes:
-    x, y: coordinates.
-    visited: if the cell was already visited or not.
-    walls: walls of the cell, if they're open or closed.
-    is_entry: if the cell is an entry point.
-    is_exit: if the cell is an exit point.
-    is_number_block: if is a part of '42' pattern in the center.
-    is_editable: whether or not can be edited (Walls opened).
+        x, y: coordinates.
+        visited: if the cell was already visited or not.
+        walls: walls of the cell, if they're open or closed.
+        is_entry: if the cell is an entry point.
+        is_exit: if the cell is an exit point.
+        is_number_block: if is a part of '42' pattern in the center.
+        is_editable: whether or not can be edited (Walls opened).
     """
 
-    def __init__(self, x, y):
-        self.x = x
-        self.y = y
+    def __init__(self, x: int, y: int) -> None:
+        self.x: int = x
+        self.y: int = y
         self.visited = False
         self.walls = {'N': True, 'S': True, 'W': True, 'E': True}
         self.is_entry = False
@@ -47,16 +52,17 @@ class Maze:
     """A class representing the whole maze.
 
     Attributes:
-    width, height: dimensions of the maze.
-    entry_pos: position of the entry point.
-    exit_pos: position of the exit point.
-    seed: value used for deterministic random generation.
-    perfect: decides if it is a perfect maze or not.
-    grid: list storing Cell objects representing the maze.
+        width, height: dimensions of the maze.
+        entry_pos: position of the entry point.
+        exit_pos: position of the exit point.
+        seed: value used for deterministic random generation.
+        perfect: decides if it is a perfect maze or not.
+        grid: list storing Cell objects representing the maze.
     """
 
-    def __init__(self, width, height, entry_pos,
-                 exit_pos, seed=None, perfect=None):
+    def __init__(self, width: int, height: int, entry_pos: tuple[int, int],
+                 exit_pos: tuple[int, int], seed: int | None = None,
+                 perfect: bool | None = None) -> None:
         self.width = width
         self.height = height
         self.entry_pos = entry_pos
@@ -67,15 +73,23 @@ class Maze:
                      for r in range(height)]
 
     def _embed_number_42(self) -> bool:
-        """Function for embbeding 42 pattern in the center."""
+        """Embbeding 42 pattern in the center.
+
+        The pattern is omitted if the maze is too small to contain it with
+        two cells margin.
+
+        Returns:
+            bool: True if the 42 patern was sucessfuly embeded
+                    otherwise False if maze is too small
+        """
         pattern_h = len(NUMBER_PATTERN)
         pattern_w = len(NUMBER_PATTERN[0])
 
         if self.width < pattern_w + 2 or self.height < pattern_h + 2:
-            print(f"[WARNING] Maze: ({self.width}x{self.height}) is too small \
-                  for '42' pattern"
-                  f"(Required min. {pattern_w + 2}x{pattern_h + 2}). Pattern \
-                  omitted.")
+            print(f"[WARNING] Maze: ({self.width}x{self.height}) is too small"
+                  f"for '42' pattern"
+                  f"(Required min. {pattern_w + 2}x{pattern_h + 2}). Pattern"
+                  f" omitted.")
             return False
 
         start_x = (self.width - pattern_w) // 2
@@ -89,14 +103,21 @@ class Maze:
                     cell = self.grid[gy][gx]
                     cell.is_number_block = True
                     cell.visited = True
+
         return True
 
-    def _get_unvisited_neighbors(self, cell) -> list:
-        """Function for getting unvisted neighbors.
+    def _get_unvisited_neighbors(self, cell: Cell
+                                 ) -> list[tuple[str, Cell, str]]:
+        """Get valid unvisted neighboring cells.
 
         Filters out neighbors that lie outside the maze bounderies,
         have already been visited or are reserved as a part of
         '42' pattern block.
+
+        Returns:
+            list[tuple[str, Cell, str]]: A list of valid neighboring cells.
+            Each tuple contains the direction to the neighbor, the
+            neighboring cell, and the opposite direction.
         """
         neighbors = []
         for direction, (dr, dc, opposite) in DIRECTIONS.items():
@@ -109,19 +130,30 @@ class Maze:
         return neighbors
 
     def generate(self) -> None:
-        """Main function for generating the maze."""
+        """Generate the maz and configure its entry and exit points
+
+        Seeds the random number generator when a seed is configured, embeds
+        the number 42 pattern, carves the maze passages, and optionally
+        modifies the maze for Pac-Man-style gameplay.
+
+        Raises:
+            ValueError: If the configured entry point overlaps the 42 pattern.
+        """
         if self.seed is not None:
             random.seed(self.seed)
 
         start_x, start_y = self.entry_pos
+        end_x, end_y = self.exit_pos
         self._embed_number_42()
 
         self._set_configured_entry_and_exit()
 
-        start_x, start_y = self.entry_pos
         start_cell = self.grid[start_y][start_x]
+        end_cell = self.grid[end_y][end_x]
         if start_cell.is_number_block:
             raise ValueError("Entry point is colliding with 42 pattern!")
+        if end_cell.is_number_block:
+            raise ValueError("Exit point is colliding with 42 pattern!")
 
         self._carve_passages_from(start_cell)
         if self.perfect is False:
@@ -130,8 +162,10 @@ class Maze:
         self._set_configured_entry_and_exit()
 
     def pac_man(self) -> None:
-        """Function that transforms perfect maze into a playable pac-man
+        """Transforms perfect maze into a playable pac-man
         like experience.
+
+        Removes random wall in three-wall cells.
         """
 
         for y in range(self.height):
@@ -162,16 +196,21 @@ class Maze:
                         cell.walls[direction] = False
                         neighbor.walls[opposite] = False
 
-    def solve(self) -> list | None:
-        """Function for solving the maze.
+    def solve(self) -> list[Cell] | None:
+        """Find a path from the maze entry to exit.
 
-        If there is a viable path, it will return it.
+        Uses breadth-first search to solve th emaze while respecting
+        the walls bteen cells.
+
+        Returns:
+            list[Cell] | None: If there is a viable entry-exit path,
+              it will return it, otherwise None.
         """
         start_cell = self.grid[self.entry_pos[1]][self.entry_pos[0]]
         goal_cell = self.grid[self.exit_pos[1]][self.exit_pos[0]]
 
         queue = [start_cell]
-        came_from = {start_cell: None}
+        came_from: dict[Cell, Cell | None] = {start_cell: None}
         head = 0
         while head < len(queue):
             current = queue[head]
@@ -193,21 +232,24 @@ class Maze:
         if goal_cell not in came_from:
             return None
 
-        path = []
-        cell = goal_cell
+        path: list[Cell] = []
+        cell: Cell | None = goal_cell
         while cell is not None:
             path.append(cell)
             cell = came_from[cell]
         path.reverse()
         return path
 
-    def _carve_passages_from(self, current_cell) -> None:
+    def _carve_passages_from(self, current_cell: Cell) -> None:
         """Recursively carves passages through the maze using Randomized DFS.
 
         Implements the recursive backtracker. Marks the current cell as
         visited, repeatedly chooses a random unvisited neighbor, removes the
         walls between them, and moves into the neighboring cell until all
         reachable neighbors have been visited.
+
+        Args:
+            current_cell: The cell from which maze craving begins
         """
 
         current_cell.visited = True
@@ -228,9 +270,21 @@ class Maze:
         self.grid[ey][ex].is_entry = True
         self.grid[xy][xx].is_exit = True
 
-    def display_ascii(self, show_path=False,
-                      style: dict | None = None) -> None:
-        """Main function responsible for visual representation of the maze."""
+    def display_ascii(self, show_path: bool = False,
+                      style: dict[str, str] | None = None,
+                      color_code: str = '',) -> None:
+        """Display an ASCII representation of the maze.
+
+    The maze is printed to the console using the specified style.
+    Optionally displays the shortest path from the entry to the exit.
+
+    Args:
+        show_path: Whether to display the solution path and its length.
+            Defaults to False.
+        style: Optional mapping defining the characters used to render
+            maze corners, walls, open spaces, the path, and 42 blocks.
+            Defaults to None, which uses the built-in ASCII characters.
+    """
         path = self.solve()
         path_coords = {(c.x, c.y) for c in path} if path else set()
         output = ""
@@ -249,6 +303,11 @@ class Maze:
             vw = style['v_wall']
             p_char = style['path']
             b_char = style['block']
+
+        RESET = '\033[0m' if color_code else ''
+        c = f"{color_code}{c}{RESET}" if color_code else c
+        hw = f"{color_code}{hw}{RESET}" if color_code else hw
+        vw = f"{color_code}{vw}{RESET}" if color_code else vw
 
         for y in range(self.height):
             top_row = ""

@@ -9,7 +9,7 @@ A standalone Python library for generating, solving, and visualizing customizabl
 Install the pre-built wheel package using `pip`:
 
 ```bash
-pip install mazegen-1.1.1-py3-none-any.whl
+pip install mazegen-1.1.3-py3-none-any.whl
 ```
 ---
 

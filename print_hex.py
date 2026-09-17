@@ -1,4 +1,4 @@
-from maze_building import DIRECTIONS
+from maze_building import DIRECTIONS, Maze
 
 WALL_BITS = {'N': 1, 'E': 2, 'S': 4, 'W': 8}
 
@@ -7,8 +7,19 @@ for letter, (dy, dx, _) in DIRECTIONS.items():
     DELTA_TO_LETTER[(dy, dx)] = letter
 
 
-def hex_grid(maze):
-    """Encode the maze's wall layout as a grid of hex digit per cell"""
+def hex_grid(maze: Maze) -> list[str]:
+    """Encode the maze's wall layout as hexadecimal digits.
+
+    Each cell is represented by a single hexadecimal digit whose bits
+    indicate which walls are present.
+
+    Args:
+        maze: The maze whose wall layout should be encoded.
+
+    Returns:
+        list[str]: A list of strings representing the maze, with one
+            hexadecimal digit for each cell.
+    """
     lines = []
     for row in maze.grid:
         line = ""
@@ -22,8 +33,19 @@ def hex_grid(maze):
     return lines
 
 
-def shortest_path(maze):
-    """Return the maze's solution as a string of direction letters ('NESW')"""
+def shortest_path(maze: Maze) -> str:
+    """Return the maze solution as a sequence of direction letters.
+
+    Each letter represents one movement from the entry toward the exit,
+    using ``N`` for north, ``E`` for east, ``S`` for south, and ``W``
+    for west.
+
+    Args:
+        maze: The maze to solve.
+
+    Returns:
+        str: The solution path as a sequence of direction letters,
+            or an empty string if no path exists."""
     path = maze.solve()
     if not path:
         return ""
@@ -39,8 +61,18 @@ def shortest_path(maze):
     return letters
 
 
-def write_output(maze, filename):
-    """Function responsible for writing the hexadecimal output to outputfile"""
+def write_output(maze: Maze, filename: str) -> None:
+    """Write the maze and its solution to an output file.
+
+    The output contains the maze's hexadecimal wall representation,
+    entry and exit coordinates, and the shortest solution path.
+
+    Args:
+        maze: The maze to write to the output file.
+        filename: Path of the file where the maze output will be written.
+
+    Raises:
+        OSError: If the output file cannot be opened or written."""
     with open(filename, 'w', encoding='utf-8') as f:
         for line in hex_grid(maze):
             f.write(line + "\n")

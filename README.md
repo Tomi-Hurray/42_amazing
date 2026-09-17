@@ -51,7 +51,7 @@ python3 a_maze_ing.py path/to/your_config.txt
 The maze engine can also be installed and used on its own, outside of the CLI/interactive tool:
 
 ```bash
-pip install mazegen-1.1.1-py3-none-any.whl
+pip install mazegen-1.1.3-py3-none-any.whl
 ```
 
 ```python

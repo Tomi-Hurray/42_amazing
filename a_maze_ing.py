@@ -1,14 +1,9 @@
 import sys
-import time
 from parse_config import load_config, ConfigError
 from print_hex import write_output
 from interactive import run_interactive, create_maze
 
 STYLES = {
-    """These are available styles of ASCII
-    for the visual representation of the maze
-    """
-
     '1': {
         'name': 'Classic (+, -, |)',
         'corner': '+',
@@ -60,12 +55,17 @@ def main() -> int:
     try:
         cfg = load_config(config_path)
         maze = create_maze(cfg, randomize_seed=False)
+        run_interactive(maze, cfg)
     except ConfigError as exc:
         print(f"Configuration error: {exc}")
         return 1
     except IndexError as exc:
         print(f"Maze generation error: {exc}")
         return 1
+    except ValueError as exc:
+        print(f"Maze generation error: {exc}")
+        return 1
+
     except RecursionError:
         print(
             "Maze generation error: the maze is too large for the "
@@ -73,18 +73,18 @@ def main() -> int:
             "Try smaller WIDTH/HEIGHT values."
         )
         return 1
+    except KeyboardInterrupt:
+        print("\nNo i co ty klikknales")
+        return 0
 
     try:
         write_output(maze, cfg['OUTPUT_FILE'])
     except OSError as exc:
         print(f"Could not write output file: {exc}")
         return 1
-
-    run_interactive(maze, cfg)
-    time.sleep(1)
     clear_screen()
     return 0
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     sys.exit(main())

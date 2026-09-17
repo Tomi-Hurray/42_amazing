@@ -1,4 +1,5 @@
-from typing import Any
+from typing import Any, cast
+from interactive import MazeConfig
 
 
 class ConfigError(Exception):
@@ -9,10 +10,23 @@ REQUIRED_KEYS = ("WIDTH", "HEIGHT", "ENTRY", "EXIT", "OUTPUT_FILE", "PERFECT")
 POINT_KEYS = ("ENTRY", "EXIT")
 BOOL_KEYS = ("PERFECT",)
 INT_KEYS = ("WIDTH", "HEIGHT", "SEED")
+VALID_KEYS = set(REQUIRED_KEYS) | {"SEED"}
 
 
 def parse_point(val_str: str, name: str) -> tuple[int, int]:
-    """Parse 'x,y' string into an (x, y) tuple of ints"""
+    """Parse 'x,y' string into an (x, y) tuple of ints
+
+    Args:
+        val_str: coordinate string in forat "x,y" from config.txt
+        name: Configuration key name used in error messages
+
+    Returns:
+        tuple[int, int]: Parsed x and y coordinates
+
+    Raises:
+        ConfigeError: If the value doe not contain exactly two
+        coordinates or either coordinate is not an int
+    """
     parts = val_str.split(',')
     if len(parts) != 2:
         raise ConfigError(f"{name}: expected format 'x,y', got '{val_str}'.")
@@ -27,7 +41,19 @@ def parse_point(val_str: str, name: str) -> tuple[int, int]:
 
 
 def parse_bool(val_str: str, name: str) -> bool:
-    """Parse all false and true strings into a bool"""
+    """Parse all false and true strings into a bool
+
+    Args:
+        val_str: string in bool format from config.txt
+        name: Configuration key name used in error messages
+
+    Returns:
+        bool: True for an accepted true value, or False for
+        false value
+
+    Raises:
+        ConfigError: If the value is not a recognized bool
+    """
     normalized = val_str.strip().lower()
     if normalized in ("true", "1", "yes", "on"):
         return True
@@ -39,8 +65,18 @@ def parse_bool(val_str: str, name: str) -> bool:
 def validate_point(
     point: tuple[int, int], width: int, height: int, name: str
 ) -> None:
-    """Raise ConfigError if a point's x/y coordinates
-    are outside the maze bounds."""
+    """Validate that a point lies within the maze boundaries.
+
+    Args:
+        point: The (x, y) coordinates to validate.
+        width: Width of the maze.
+        height: Height of the maze.
+        name: Configuration key name used in error messages.
+
+    Raises:
+        ConfigError: If the point's x or y coordinate is outside
+            the maze boundaries.
+    """
     x, y = point
     if not (0 <= x < width):
         raise ConfigError(f"{name}: x={x} is outside"
@@ -53,15 +89,44 @@ def validate_point(
 def validate_entry_exit(
     entry: tuple[int, int], exit_: tuple[int, int], width: int, height: int
 ) -> None:
-    """Validate that ENTRY and EXIT are boyh in-bounds and not the same cell"""
+    """Validate that the entry and exit points are within maze bounds.
+
+    Also ensures that the entry and exit points are not the same cell.
+
+    Args:
+        entry: The (x, y) coordinates of the maze entry.
+        exit_: The (x, y) coordinates of the maze exit.
+        width: Width of the maze.
+        height: Height of the maze.
+
+    Raises:
+        ConfigError: If either point is outside the maze boundaries or
+            if the entry and exit points are identical."""
     validate_point(entry, width, height, "ENTRY")
     validate_point(exit_, width, height, "EXIT")
     if entry == exit_:
         raise ConfigError("ENTRY and EXIT cannot be identical.")
 
 
-def load_config(filename: str = "config.txt") -> dict[str, Any]:
-    """Read, parse and validte a KEY=VALUE config into a dict."""
+def load_config(filename: str = "config.txt") -> MazeConfig:
+    """Load and validate maze configuration from a file.
+
+    Reads a KEY=VALUE configuration file, parses values according to
+    their expected types, checks required keys, and validates maze
+    dimensions and entry/exit points.
+
+    Args:
+        filename: Path to the configuration file.
+            Defaults to ``"config.txt"``.
+
+    Returns:
+        MazeConfig: The validated maze configuration.
+
+    Raises:
+        ConfigError: If the configuration file cannot be read, contains
+            invalid values, is missing required keys, or contains
+            invalid maze dimensions or entry/exit points.
+    """
     config: dict[str, Any] = {}
 
     try:
@@ -80,9 +145,16 @@ def load_config(filename: str = "config.txt") -> dict[str, Any]:
         if '=' not in line:
             raise ConfigError(f"Line {line_no}: expected 'KEY=VALUE',\
                                got '{line}'.")
-
         key, val = line.split('=', 1)
         key, val = key.strip().upper(), val.strip()
+        if key not in VALID_KEYS:
+            raise ConfigError(
+                f"Line {line_no}: unknown configuration key '{key}'."
+                )
+        if key in config:
+            raise ConfigError(
+                f"Line {line_no}: duplicate configuration key '{key}'."
+                )
         if not key:
             raise ConfigError(f"Line {line_no}: missing key before '='.")
         if not val:
@@ -111,4 +183,4 @@ def load_config(filename: str = "config.txt") -> dict[str, Any]:
 
     validate_entry_exit(config["ENTRY"], config["EXIT"], width, height)
 
-    return config
+    return cast(MazeConfig, config)
